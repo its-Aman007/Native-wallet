@@ -4,8 +4,8 @@ import { Link } from "expo-router";
 export default function Index() {
   return (
     <View style={styles.container}>
-      <Text style={{color:"blue"}}>Edit src/app/index.tsx to edit this screen.</Text>
-      <Link href={"/about"}> About </Link>
+      <Text>Edit app/index.tsx to edit this screen.</Text>
+      {/* <Link href={"/about"}> About </Link> */}
     </View>
   );
 }
@@ -15,6 +15,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor:"purple"
    
   },
+  // heading:{
+  //   fontSize: 40,
+  //   color:"white"
+  // }
 });
