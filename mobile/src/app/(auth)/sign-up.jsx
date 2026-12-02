@@ -149,7 +149,7 @@ export default function SignUpScreen() {
           disabled={!isLoaded || isSubmitting}
         >
           <Text style={styles.buttonText}>
-            {!isLoaded ? "Loading..." : isSubmitting ? "Verifying..." : "Verify"}
+            {!isLoaded ? "Loading..." : isSubmitting ? "Verifying..." : "Verify E-mail"}
           </Text>
         </TouchableOpacity>
 
