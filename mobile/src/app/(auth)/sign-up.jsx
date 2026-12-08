@@ -22,6 +22,7 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState("");
   const [pendingVerification, setPendingVerification] = useState(false);
   const [code, setCode] = useState("");
+  const [emailVerified, setEmailVerified] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -90,7 +91,7 @@ export default function SignUpScreen() {
 
   // Handle submission of verification form
   const onVerifyPress = async () => {
-    if (!isLoaded || isSubmitting) return;
+    if (!isLoaded || isSubmitting || emailVerified) return;
     if (!code.trim()) {
       setError("Enter the verification code from your email.");
       return;
@@ -107,8 +108,18 @@ export default function SignUpScreen() {
       if (signUpAttempt.status === "complete") {
         await setActive({ session: signUpAttempt.createdSessionId });
         router.replace("/");
+      } else if (signUpAttempt.verifications?.emailAddress?.status === "verified") {
+        setEmailVerified(true);
+        const missingFields = signUpAttempt.missingFields;
+        setNotice(
+          missingFields?.length
+            ? `Your email is verified. Complete these required sign-up fields in Clerk before you can continue: ${missingFields.join(", ")}.`
+            : "Your email is verified, but Clerk requires additional sign-up information before your account can be completed."
+        );
       } else {
-        setError("Email verification is not complete. Check the code and try again.");
+        setError(
+          "Clerk could not complete sign-up with this code. Check that the code is current, or request a new one."
+        );
       }
     } catch (err) {
       setError(getErrorMessage(err, "Unable to verify the code. Please try again."));
@@ -140,25 +151,37 @@ export default function SignUpScreen() {
           onChangeText={(code) => setCode(code)}
           keyboardType="number-pad"
           autoComplete="one-time-code"
-          editable={isLoaded && !isSubmitting}
+          editable={isLoaded && !isSubmitting && !emailVerified}
         />
 
         <TouchableOpacity
           onPress={onVerifyPress}
-          style={[styles.button, (!isLoaded || isSubmitting) && { opacity: 0.6 }]}
-          disabled={!isLoaded || isSubmitting}
+          style={[styles.button, (!isLoaded || isSubmitting || emailVerified) && { opacity: 0.6 }]}
+          disabled={!isLoaded || isSubmitting || emailVerified}
         >
           <Text style={styles.buttonText}>
-            {!isLoaded ? "Loading..." : isSubmitting ? "Verifying..." : "Verify E-mail"}
+            {!isLoaded
+              ? "Loading..."
+              : isSubmitting
+                ? "Verifying..."
+                : emailVerified
+                  ? "Email verified"
+                  : "Verify E-mail"}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={onResendCodePress}
-          disabled={!isLoaded || isResending || isSubmitting}
+          disabled={!isLoaded || isResending || isSubmitting || emailVerified}
         >
           <Text style={styles.linkText}>
-            {!isLoaded ? "Loading..." : isResending ? "Sending..." : "Resend code"}
+            {!isLoaded
+              ? "Loading..."
+              : isResending
+                ? "Sending..."
+                : emailVerified
+                  ? "Code already verified"
+                  : "Resend code"}
           </Text>
         </TouchableOpacity>
 

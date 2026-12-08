@@ -3,17 +3,24 @@ import dotenv from "dotenv";
 import { sql } from "./config/db.js";
 import rateLimiter from "./middleware/rateLimiter.js";
 import transactionsRoute from "./routes/transactionsRoute.js";
+import job from "./config/cron.js";
 // import cors from 'cors';
 
 dotenv.config();
 
 const app = express();
 
+if(process.env.NODE_ENV === "production") job.start(); // Start the cron job only in production environment
+
 // built-in middleware to parse incoming JSON requests
 app.use(express.json());
 app.use(rateLimiter); // Apply rate limiter middleware to all routes
 
 const PORT = process.env.PORT || 5000;
+
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 async function initDB() {
   try {

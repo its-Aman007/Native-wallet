@@ -3,7 +3,7 @@ import {Alert} from 'react-native'
 
 
 
-const API_URL="https:localhost:5000/api"
+const API_URL="https://native-wallet-1.onrender.com/api"
 
 export const useTransactions = () => {
     const [transactions, setTransactions] = useState([]);
@@ -53,9 +53,9 @@ const loadData = useCallback(async () => {
 },[userId, fetchTransactions, fetchSummary]);
 
 
-const deleteTransaction = useCallback(async (transactionId) => {
+const deleteTransaction = async(id) => {
     try {
-        const response = await fetch(`${API_URL}/transactions/${transactionId}`, {
+        const response = await fetch(`${API_URL}/transactions/${id}`, {
             method: 'DELETE',
         });
         if (response.ok) throw new Error('Failed to delete transaction');
