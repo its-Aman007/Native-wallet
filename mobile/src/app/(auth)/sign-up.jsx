@@ -14,6 +14,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../../../constants/colors";
 import { Image } from "expo-image";
 
+const additionalFieldLabels = {
+  first_name: { key: "firstName", label: "First name" },
+  last_name: { key: "lastName", label: "Last name" },
+  username: { key: "username", label: "Username" },
+  phone_number: { key: "phoneNumber", label: "Phone number" },
+};
+
 export default function SignUpScreen() {
   const { isLoaded, signUp, setActive } = useSignUp();
   const router = useRouter();
@@ -23,6 +30,8 @@ export default function SignUpScreen() {
   const [pendingVerification, setPendingVerification] = useState(false);
   const [code, setCode] = useState("");
   const [emailVerified, setEmailVerified] = useState(false);
+  const [missingFields, setMissingFields] = useState([]);
+  const [additionalFieldValues, setAdditionalFieldValues] = useState({});
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -106,16 +115,35 @@ export default function SignUpScreen() {
       });
 
       if (signUpAttempt.status === "complete") {
+        if (!signUpAttempt.createdSessionId) {
+          throw new Error("Clerk completed sign-up without returning a session. Please sign in.");
+        }
         await setActive({ session: signUpAttempt.createdSessionId });
         router.replace("/");
       } else if (signUpAttempt.verifications?.emailAddress?.status === "verified") {
         setEmailVerified(true);
-        const missingFields = signUpAttempt.missingFields;
-        setNotice(
-          missingFields?.length
-            ? `Your email is verified. Complete these required sign-up fields in Clerk before you can continue: ${missingFields.join(", ")}.`
-            : "Your email is verified, but Clerk requires additional sign-up information before your account can be completed."
-        );
+        setMissingFields(signUpAttempt.missingFields);
+        if (signUpAttempt.missingFields.length === 0) {
+          const completedSignUp = await signUp.update({ password });
+          if (completedSignUp.status === "complete") {
+            if (!completedSignUp.createdSessionId) {
+              throw new Error("Clerk completed sign-up without returning a session. Please sign in.");
+            }
+            await setActive({ session: completedSignUp.createdSessionId });
+            router.replace("/");
+          } else {
+            setMissingFields(completedSignUp.missingFields);
+            setNotice(
+              completedSignUp.missingFields.length
+                ? `Your email is verified. Complete these required sign-up fields: ${completedSignUp.missingFields.join(", ")}.`
+                : "Your email is verified, but Clerk still requires additional sign-up information."
+            );
+          }
+        } else {
+          setNotice(
+            `Your email is verified. Complete these required sign-up fields: ${signUpAttempt.missingFields.join(", ")}.`
+          );
+        }
       } else {
         setError(
           "Clerk could not complete sign-up with this code. Check that the code is current, or request a new one."
@@ -123,6 +151,63 @@ export default function SignUpScreen() {
       }
     } catch (err) {
       setError(getErrorMessage(err, "Unable to verify the code. Please try again."));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const onCompleteSignUpPress = async () => {
+    if (!isLoaded || isSubmitting) return;
+
+    const updates = { password };
+    const unsupportedFields = [];
+
+    for (const field of missingFields) {
+      if (field === "email_address") {
+        updates.emailAddress = emailAddress.trim();
+      } else if (field === "password") {
+        updates.password = password;
+      } else if (additionalFieldLabels[field]) {
+        const { key } = additionalFieldLabels[field];
+        const value = additionalFieldValues[key]?.trim();
+        if (!value) {
+          setError(`Enter your ${additionalFieldLabels[field].label.toLowerCase()}.`);
+          return;
+        }
+        updates[key] = value;
+      } else {
+        unsupportedFields.push(field);
+      }
+    }
+
+    if (unsupportedFields.length) {
+      setError(
+        `This app cannot collect the additional required field(s): ${unsupportedFields.join(", ")}. Update the required fields in your Clerk Dashboard or add them to this sign-up form.`
+      );
+      return;
+    }
+
+    setError("");
+    setNotice("");
+    setIsSubmitting(true);
+    try {
+      const signUpAttempt = await signUp.update(updates);
+      if (signUpAttempt.status === "complete") {
+        if (!signUpAttempt.createdSessionId) {
+          throw new Error("Clerk completed sign-up without returning a session. Please sign in.");
+        }
+        await setActive({ session: signUpAttempt.createdSessionId });
+        router.replace("/");
+      } else {
+        setMissingFields(signUpAttempt.missingFields);
+        setNotice(
+          signUpAttempt.missingFields.length
+            ? `Sign-up still requires: ${signUpAttempt.missingFields.join(", ")}.`
+            : "Clerk still requires additional information before sign-up can be completed."
+        );
+      }
+    } catch (err) {
+      setError(getErrorMessage(err, "Unable to complete sign-up. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -143,51 +228,81 @@ export default function SignUpScreen() {
           </View>
         ) : null}
         {notice ? <Text style={styles.footerText}>{notice}</Text> : null}
-        <TextInput
-          style={[styles.verificationInput, error && styles.errorInput]}
-          value={code}
-          placeholder="Enter your verification code"
-          placeholderTextColor="#9A8478"
-          onChangeText={(code) => setCode(code)}
-          keyboardType="number-pad"
-          autoComplete="one-time-code"
-          editable={isLoaded && !isSubmitting && !emailVerified}
-        />
+        {emailVerified ? (
+          <>
+            {missingFields
+              .filter((field) => additionalFieldLabels[field])
+              .map((field) => {
+                const { key, label } = additionalFieldLabels[field];
+                return (
+                  <TextInput
+                    key={field}
+                    style={[styles.input, { width: "100%" }]}
+                    value={additionalFieldValues[key] || ""}
+                    placeholder={`Enter ${label.toLowerCase()}`}
+                    placeholderTextColor="#9A8478"
+                    onChangeText={(value) =>
+                      setAdditionalFieldValues((current) => ({ ...current, [key]: value }))
+                    }
+                    autoCapitalize={
+                      field === "username" || field === "phone_number" ? "none" : "words"
+                    }
+                    keyboardType={field === "phone_number" ? "phone-pad" : "default"}
+                    autoComplete={field === "phone_number" ? "tel" : "off"}
+                    editable={isLoaded && !isSubmitting}
+                  />
+                );
+              })}
 
-        <TouchableOpacity
-          onPress={onVerifyPress}
-          style={[styles.button, (!isLoaded || isSubmitting || emailVerified) && { opacity: 0.6 }]}
-          disabled={!isLoaded || isSubmitting || emailVerified}
-        >
-          <Text style={styles.buttonText}>
-            {!isLoaded
-              ? "Loading..."
-              : isSubmitting
-                ? "Verifying..."
-                : emailVerified
-                  ? "Email verified"
-                  : "Verify E-mail"}
+            <TouchableOpacity
+              onPress={onCompleteSignUpPress}
+              style={[styles.button, (!isLoaded || isSubmitting) && { opacity: 0.6 }]}
+              disabled={!isLoaded || isSubmitting}
+            >
+              <Text style={styles.buttonText}>
+                {!isLoaded ? "Loading..." : isSubmitting ? "Continuing..." : "Continue"}
+              </Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <TextInput
+              style={[styles.verificationInput, error && styles.errorInput]}
+              value={code}
+              placeholder="Enter your verification code"
+              placeholderTextColor="#9A8478"
+              onChangeText={(code) => setCode(code)}
+              keyboardType="number-pad"
+              autoComplete="one-time-code"
+              editable={isLoaded && !isSubmitting}
+            />
+
+            <TouchableOpacity
+              onPress={onVerifyPress}
+              style={[styles.button, (!isLoaded || isSubmitting) && { opacity: 0.6 }]}
+              disabled={!isLoaded || isSubmitting}
+            >
+              <Text style={styles.buttonText}>
+                {!isLoaded ? "Loading..." : isSubmitting ? "Verifying..." : "Verify E-mail"}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={onResendCodePress}
+              disabled={!isLoaded || isResending || isSubmitting}
+            >
+              <Text style={styles.linkText}>
+                {!isLoaded ? "Loading..." : isResending ? "Sending..." : "Resend code"}
+              </Text>
+            </TouchableOpacity>
+          </>
+        )}
+
+        {!emailVerified ? (
+          <Text style={styles.footerText}>
+            Check your spam folder too. Make sure the email address is correct.
           </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={onResendCodePress}
-          disabled={!isLoaded || isResending || isSubmitting || emailVerified}
-        >
-          <Text style={styles.linkText}>
-            {!isLoaded
-              ? "Loading..."
-              : isResending
-                ? "Sending..."
-                : emailVerified
-                  ? "Code already verified"
-                  : "Resend code"}
-          </Text>
-        </TouchableOpacity>
-
-        <Text style={styles.footerText}>
-          Check your spam folder too. Make sure the email address is correct.
-        </Text>
+        ) : null}
       </View>
     );
   }
