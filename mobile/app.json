@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "mobile",
@@ -18,7 +17,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.itsaman007steam.mobile"
     },
     "web": {
       "bundler": "metro",
@@ -37,11 +37,22 @@
       ],
       "@clerk/expo",
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "aee4708d-72a8-44d7-871a-de8159a166a2"
+      }
     }
   }
 }
