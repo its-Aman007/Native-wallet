@@ -240,7 +240,7 @@ export default function SignUpScreen() {
                     style={[styles.input, { width: "100%" }]}
                     value={additionalFieldValues[key] || ""}
                     placeholder={`Enter ${label.toLowerCase()}`}
-                    placeholderTextColor="#9A8478"
+                    placeholderTextColor={COLORS.textLight}
                     onChangeText={(value) =>
                       setAdditionalFieldValues((current) => ({ ...current, [key]: value }))
                     }
@@ -270,7 +270,7 @@ export default function SignUpScreen() {
               style={[styles.verificationInput, error && styles.errorInput]}
               value={code}
               placeholder="Enter your verification code"
-              placeholderTextColor="#9A8478"
+              placeholderTextColor={COLORS.textLight}
               onChangeText={(code) => setCode(code)}
               keyboardType="number-pad"
               autoComplete="one-time-code"
@@ -332,7 +332,7 @@ export default function SignUpScreen() {
           style={[styles.input, error && styles.errorInput]}
           autoCapitalize="none"
           value={emailAddress}
-          placeholderTextColor="#9A8478"
+          placeholderTextColor={COLORS.textLight}
           placeholder="Enter email"
           onChangeText={(email) => setEmailAddress(email)}
           keyboardType="email-address"
@@ -344,7 +344,7 @@ export default function SignUpScreen() {
           style={[styles.input, error && styles.errorInput]}
           value={password}
           placeholder="Enter password"
-          placeholderTextColor="#9A8478"
+          placeholderTextColor={COLORS.textLight}
           secureTextEntry={true}
           onChangeText={(password) => setPassword(password)}
           editable={isLoaded && !isSubmitting}
