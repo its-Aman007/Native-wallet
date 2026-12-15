@@ -1,4 +1,4 @@
-# Native Wallet(AI Assistant)
+# Native Wallet (AI Assistant)
 
 Native Wallet is a personal expense-tracking app for recording income and expenses, reviewing recent transactions, and keeping track of your balance. The client is built with Expo and React Native for Android, iOS, and web. Clerk provides sign-in and sign-up, and an Express API stores transaction data in a Neon PostgreSQL database.
 
