@@ -10,6 +10,7 @@ https://expo.dev/accounts/its-aman007s-team/projects/mobile/builds/7abf3ad0-c8ed
 - Add income and expense transactions with categories
 - View recent transactions and a balance, income, and expense summary
 - Delete transactions
+- Ask the AI wallet assistant about your balance, recent transactions, and spending by category
 - A short animated welcome screen before authentication
 - API request rate limiting with Upstash Redis
 
@@ -24,6 +25,7 @@ https://expo.dev/accounts/its-aman007s-team/projects/mobile/builds/7abf3ad0-c8ed
 - A Clerk application
 - A Neon PostgreSQL database
 - Upstash Redis credentials
+- A Groq API key for the AI assistant
 
 ## Setup
 
@@ -42,10 +44,14 @@ https://expo.dev/accounts/its-aman007s-team/projects/mobile/builds/7abf3ad0-c8ed
    DATABASE_URL=your_neon_database_connection_string
    UPSTASH_REDIS_REST_URL=your_upstash_redis_rest_url
    UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_rest_token
+   CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+   CLERK_SECRET_KEY=your_clerk_secret_key
+   GROQ_API_KEY=your_groq_api_key
+   GROQ_MODEL=openai/gpt-oss-120b
    PORT=5000
    ```
 
-   `API_URL` can also be set to the backend's public URL for the production keep-alive job.
+   `GROQ_MODEL` is optional. The backend can use `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` instead of `CLERK_PUBLISHABLE_KEY` if that variable is already configured. Keep `CLERK_SECRET_KEY` and `GROQ_API_KEY` on the backend; do not put them in the mobile app or commit them to source control. `API_URL` can also be set to the backend's public URL for the production keep-alive job.
 
 3. Start the API:
 
@@ -53,7 +59,9 @@ https://expo.dev/accounts/its-aman007s-team/projects/mobile/builds/7abf3ad0-c8ed
    npm run dev
    ```
 
-The backend exposes a health check at `/api/health` and transaction endpoints under `/api/transactions`.
+The backend exposes a health check at `/api/health`, transaction endpoints under `/api/transactions`, and the AI assistant at `POST /api/assistant`.
+
+The assistant uses the signed-in Clerk user to look up wallet data and answer finance questions. It does not create, edit, or delete transactions.
 
 ### Mobile app
 
