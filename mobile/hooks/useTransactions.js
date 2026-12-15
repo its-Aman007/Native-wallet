@@ -5,9 +5,9 @@ import { API_URL } from "../constants/api";
 export const useTransactions = (userId) => {
   const [transactions, setTransactions] = useState([]);
   const [summary, setSummary] = useState({
+    balance: 0,
     income: 0,
-    outcome: 0,
-    total: 0,
+    expenses: 0,
   });
   const [isLoading, setIsLoading] = useState(false);
 

@@ -80,7 +80,7 @@ export const styles = StyleSheet.create({
     elevation: 1,
   },
   balanceCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: COLORS.primary,
     borderRadius: 20,
     padding: 20,
     marginBottom: 20,
@@ -95,13 +95,13 @@ export const styles = StyleSheet.create({
   },
   balanceTitle: {
     fontSize: 16,
-    color: COLORS.textLight,
+    color: "#DCE9FF",
     marginBottom: 8,
   },
   balanceAmount: {
     fontSize: 32,
     fontWeight: "bold",
-    color: COLORS.text,
+    color: COLORS.white,
     marginBottom: 20,
   },
   balanceStats: {
@@ -118,7 +118,7 @@ export const styles = StyleSheet.create({
   },
   balanceStatLabel: {
     fontSize: 14,
-    color: COLORS.textLight,
+    color: "#DCE9FF",
     marginBottom: 4,
   },
   balanceStatAmount: {
@@ -156,7 +156,7 @@ export const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: COLORS.surface,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,

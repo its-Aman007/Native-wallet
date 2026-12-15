@@ -51,12 +51,27 @@ const oceanTheme = {
   shadow: "#000000",
 };
 
+const midnightTheme = {
+  primary: "#3B82F6",
+  background: "#090B10",
+  text: "#F5F7FB",
+  border: "#252B36",
+  white: "#FFFFFF",
+  textLight: "#929BAA",
+  expense: "#F15B6C",
+  income: "#29C77A",
+  card: "#121720",
+  shadow: "#000000",
+  surface: "#1A202B",
+  muted: "#677386",
+};
+
 export const THEMES = {
   coffee: coffeeTheme,
   forest: forestTheme,
   purple: purpleTheme,
   ocean: oceanTheme,
+  midnight: midnightTheme,
 };
 
-// 👇 change this to switch theme
-export const COLORS = THEMES.coffee;
+export const COLORS = THEMES.midnight;

@@ -13,7 +13,7 @@ export default function RootLayout() {
       <SafeScreen>
         <Stack screenOptions={{ headerShown: false }} />
       </SafeScreen>
-      <StatusBar style='dark'/>
+      <StatusBar style="light" />
     </ClerkProvider>
   );
 }

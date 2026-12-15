@@ -25,14 +25,34 @@ export async function getTransactionsByUserId(req, res) {
 export async function createTransaction(req, res) {
   // title, amount, category, user_id
   try {
-    const { title, amount, category, user_id } = req.body;
+    const { title, amount, category, user_id, note, payment_method, created_at } = req.body;
 
-    if (!title || amount === undefined || !category || !user_id) {
-      return res.status(400).json({ error: "Missing required fields" });
+    const numericAmount = Number(amount);
+    if (!title || !category || !user_id || !Number.isFinite(numericAmount) || numericAmount === 0) {
+      return res.status(400).json({ error: "A title, category, user, and non-zero amount are required" });
     }
+
+    if (created_at !== undefined) {
+      const validDate =
+        typeof created_at === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(created_at) &&
+        new Date(`${created_at}T00:00:00.000Z`).toISOString().slice(0, 10) === created_at;
+      if (!validDate) {
+        return res.status(400).json({ error: "Transaction date must be a valid YYYY-MM-DD date" });
+      }
+    }
+
     const transaction = await sql`
-        INSERT INTO transactions(title, amount, category, user_id)
-        VALUES(${title}, ${amount}, ${category}, ${user_id})
+        INSERT INTO transactions(title, amount, category, user_id, note, payment_method, created_at)
+        VALUES(
+          ${title},
+          ${numericAmount},
+          ${category},
+          ${user_id},
+          ${note || null},
+          ${payment_method || null},
+          COALESCE(${created_at || null}::date, CURRENT_DATE)
+        )
         RETURNING *;
         `;
     console.log("Transaction created:", transaction[0]);

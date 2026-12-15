@@ -8,6 +8,7 @@ import { getSummaryByUserId } from "../controllers/transactionsController.js"; /
 
 
 const router = express.Router();
+router.get("/summary/:userId",getSummaryByUserId); // Add this line to handle the summary route
 
 router.get("/:userId",getTransactionsByUserId); 
 
@@ -15,6 +16,6 @@ router.post("/",createTransaction);
 
 router.delete("/:id",deleteTransaction);
 
-router.get("/summary/:userId",getSummaryByUserId); // Add this line to handle the summary route
+
 
 export default router;

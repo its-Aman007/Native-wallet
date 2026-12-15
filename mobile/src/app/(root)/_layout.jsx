@@ -1,6 +1,7 @@
 import {useUser} from "@clerk/expo";
-import {Redirect} from "expo-router";
-import {Stack} from "expo-router/stack";
+import {Redirect, Tabs} from "expo-router";
+import {Ionicons} from "@expo/vector-icons";
+import {COLORS} from "../../../constants/colors";
 
 export default function Layout() {
     const { isSignedIn,isLoaded } = useUser();
@@ -13,9 +14,52 @@ export default function Layout() {
     
 
     return (
-        <Stack screenOptions={{
-            headerShown: false,
-        }} />
+        <Tabs
+            screenOptions={{
+                headerShown: false,
+                tabBarActiveTintColor: COLORS.primary,
+                tabBarInactiveTintColor: COLORS.textLight,
+                tabBarStyle: {
+                    height: 66,
+                    paddingTop: 8,
+                    paddingBottom: 8,
+                    backgroundColor: COLORS.card,
+                    borderTopColor: COLORS.border,
+                },
+                tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+            }}
+        >
+            <Tabs.Screen
+                name="index"
+                options={{
+                    title: "Home",
+                    tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} />,
+                }}
+            />
+            <Tabs.Screen
+                name="statistics"
+                options={{
+                    title: "Statistics",
+                    tabBarIcon: ({ color, size }) => <Ionicons name="bar-chart" color={color} size={size} />,
+                }}
+            />
+            <Tabs.Screen
+                name="budget"
+                options={{
+                    title: "Budget",
+                    tabBarIcon: ({ color, size }) => <Ionicons name="wallet" color={color} size={size} />,
+                }}
+            />
+            <Tabs.Screen
+                name="profile"
+                options={{
+                    title: "Profile",
+                    tabBarIcon: ({ color, size }) => <Ionicons name="person" color={color} size={size} />,
+                }}
+            />
+            <Tabs.Screen name="create" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="assistant" options={{ href: null, tabBarStyle: { display: "none" } }} />
+        </Tabs>
     )
     
 }

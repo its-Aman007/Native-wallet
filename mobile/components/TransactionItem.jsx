@@ -6,11 +6,16 @@ import { formatDate } from "../lib/utils";
 
 // Map categories to their respective icons
 const CATEGORY_ICONS = {
+  Food: "fast-food",
   "Food & Drinks": "fast-food",
   Shopping: "cart",
+  Transport: "car",
   Transportation: "car",
   Entertainment: "film",
   Bills: "receipt",
+  Health: "medkit",
+  Home: "home",
+  Education: "book",
   Income: "cash",
   Other: "ellipsis-horizontal",
 };
