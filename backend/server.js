@@ -21,15 +21,20 @@ if (process.env.NODE_ENV === "production") {
 
 // Global middleware
 app.use(express.json());
-app.use(rateLimiter);
-
-// Initialize Clerk authentication
-app.use(clerkMiddleware());
 
 // Health check
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
+
+app.use(
+  clerkMiddleware({
+    publishableKey:
+      process.env.CLERK_PUBLISHABLE_KEY ||
+      process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY,
+    secretKey: process.env.CLERK_SECRET_KEY,
+  })
+);
 
 // Initialize database
 async function initDB() {
@@ -70,8 +75,26 @@ app.get("/", (req, res) => {
 });
 
 // API routes
-app.use("/api/transactions", transactionsRoute);
-app.use("/api/assistant", assistantRoute);
+app.use("/api/transactions", rateLimiter, transactionsRoute);
+app.use("/api/assistant", rateLimiter, assistantRoute);
+
+app.use((req, res) => {
+  res.status(404).json({ error: "API endpoint not found." });
+});
+
+app.use((error, req, res, next) => {
+  console.error("Unhandled API error:", {
+    name: error instanceof Error ? error.name : "UnknownError",
+    status: error?.status,
+    message: error instanceof Error ? error.message : String(error),
+  });
+
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  res.status(500).json({ error: "Internal server error." });
+});
 
 // Start server after database initialization
 initDB().then(() => {

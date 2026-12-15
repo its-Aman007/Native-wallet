@@ -2,6 +2,25 @@ import { useCallback, useState } from "react";
 import { Alert } from "react-native";
 import { API_URL } from "../constants/api";
 
+async function readApiJson(response, requestName) {
+  const body = await response.text();
+  let data;
+
+  try {
+    data = body ? JSON.parse(body) : null;
+  } catch {
+    throw new Error(
+      `${requestName} failed (HTTP ${response.status}): the backend returned a non-JSON response. Check the backend deployment and logs.`
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(data?.error || `${requestName} failed (HTTP ${response.status}).`);
+  }
+
+  return data;
+}
+
 export const useTransactions = (userId) => {
   const [transactions, setTransactions] = useState([]);
   const [summary, setSummary] = useState({
@@ -14,7 +33,10 @@ export const useTransactions = (userId) => {
   const fetchTransactions = useCallback(async () => {
     try {
       const response = await fetch(`${API_URL}/transactions/${userId}`);
-      const data = await response.json();
+      const data = await readApiJson(response, "Fetching transactions");
+      if (!Array.isArray(data)) {
+        throw new Error("The backend returned an invalid transactions response.");
+      }
       setTransactions(data);
     } catch (error) {
       console.error("Error fetching transactions:", error);
@@ -24,7 +46,10 @@ export const useTransactions = (userId) => {
   const fetchSummary = useCallback(async () => {
     try {
       const response = await fetch(`${API_URL}/transactions/summary/${userId}`);
-      const data = await response.json();
+      const data = await readApiJson(response, "Fetching summary");
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
+        throw new Error("The backend returned an invalid summary response.");
+      }
       setSummary(data);
     } catch (error) {
       console.error("Error fetching summary:", error);
