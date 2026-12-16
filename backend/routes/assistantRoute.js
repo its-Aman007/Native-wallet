@@ -34,11 +34,11 @@ const tools = [
         type: "object",
         properties: {
           startDate: {
-            type: "string",
+            type: ["string", "null"],
             description: "Optional inclusive start date in YYYY-MM-DD format.",
           },
           endDate: {
-            type: "string",
+            type: ["string", "null"],
             description: "Optional inclusive end date in YYYY-MM-DD format.",
           },
         },
@@ -56,21 +56,21 @@ const tools = [
         type: "object",
         properties: {
           limit: {
-            type: "integer",
+            type: ["integer", "null"],
             description: "Maximum number of transactions to return (1 to 50, default 15).",
           },
           category: {
-            type: "string",
+            type: ["string", "null"],
             description: "Optional category filter.",
           },
           type: {
-            type: "string",
-            enum: ["all", "income", "expense"],
+            type: ["string", "null"],
+            enum: ["all", "income", "expense", null],
             description: "Filter by income (amount > 0), expense (amount < 0), or all.",
           },
           sortBy: {
-            type: "string",
-            enum: ["recent", "largest_expense", "largest_income"],
+            type: ["string", "null"],
+            enum: ["recent", "largest_expense", "largest_income", null],
             description: "How to order matching transactions.",
           },
         },
@@ -88,11 +88,11 @@ const tools = [
         type: "object",
         properties: {
           startDate: {
-            type: "string",
+            type: ["string", "null"],
             description: "Optional inclusive start date in YYYY-MM-DD format.",
           },
           endDate: {
-            type: "string",
+            type: ["string", "null"],
             description: "Optional inclusive end date in YYYY-MM-DD format.",
           },
         },
@@ -249,7 +249,8 @@ router.post("/", async (req, res) => {
       messages,
       tools,
       tool_choice: "auto",
-      max_completion_tokens: 600,
+      max_completion_tokens: 1200,
+      reasoning_effort: "low",
     });
 
     let assistantMessage = response.choices?.[0]?.message;
@@ -288,7 +289,8 @@ router.post("/", async (req, res) => {
         messages,
         tools,
         tool_choice: "auto",
-        max_completion_tokens: 600,
+        max_completion_tokens: 1200,
+        reasoning_effort: "low",
       });
       assistantMessage = response.choices?.[0]?.message;
     }
@@ -319,13 +321,16 @@ router.post("/", async (req, res) => {
       });
     }
     if (status === 400) {
+      const providerMessage = cleanText(error.error?.message, 240);
       return res.status(502).json({
-        error: "Groq rejected the assistant request. Check GROQ_MODEL and the model's API access.",
+        error: providerMessage
+          ? `Groq rejected the assistant request: ${providerMessage}`
+          : "Groq rejected the assistant request. Check the backend logs for details.",
       });
     }
     if (error?.name === "APIConnectionError" || error?.name === "APIConnectionTimeoutError") {
       return res.status(502).json({
-        error: "The backend could not connect to OpenAI. Check its outbound network connection.",
+        error: "The backend could not connect to Groq. Check its outbound network connection.",
       });
     }
 
