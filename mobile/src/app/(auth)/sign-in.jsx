@@ -256,6 +256,13 @@ export default function Page() {
             </TouchableOpacity>
           </Link>
         </View>
+        {!verification ? (
+          <Link href="/forgot-password" asChild>
+            <TouchableOpacity style={{ alignSelf: "center", marginTop: 16 }}>
+              <Text style={styles.linkText}>Forgot password?</Text>
+            </TouchableOpacity>
+          </Link>
+        ) : null}
       </View>
     </KeyboardAvoidingView>
   );

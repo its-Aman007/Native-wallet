@@ -7,6 +7,7 @@ https://expo.dev/accounts/its-aman007s-team/projects/mobile/builds/7abf3ad0-c8ed
 ## Features
 
 - Sign up and sign in with Clerk
+- Reset a forgotten password by verifying an emailed code and setting a new password
 - Add income and expense transactions with categories
 - View recent transactions and a balance, income, and expense summary
 - Delete transactions
