@@ -2,7 +2,7 @@
 
 Native Wallet is a personal expense-tracking app for recording income and expenses, reviewing recent transactions, and keeping track of your balance. The client is built with Expo and React Native for Android, iOS, and web. Clerk provides sign-in and sign-up, and an Express API stores transaction data in a Neon PostgreSQL database.
 
-https://expo.dev/accounts/its-aman007s-team/projects/mobile/builds/7abf3ad0-c8ed-4291-839d-7b9ab6e665ed // Use it to install the app and test it on your device
+https://expo.dev/accounts/its-aman007s-team/projects/mobile/builds/e31cce3f-7407-4429-8e9d-2d769e3d2147 // Use it to install the app and test it on your device
 
 ## Features
 
