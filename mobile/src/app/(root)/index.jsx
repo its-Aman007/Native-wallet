@@ -113,6 +113,25 @@ export default function HomeScreen() {
 
         <BalanceCard summary={summary} />
 
+        <View style={styles.quickActions}>
+          <TouchableOpacity style={styles.quickAction} onPress={() => router.push("/(root)/send-money")}>
+            <View style={styles.quickIcon}><Ionicons name="send" size={18} color={COLORS.primary} /></View>
+            <Text style={styles.quickText}>Send</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickAction} onPress={() => router.push("/(root)/scan-qr")}>
+            <View style={styles.quickIcon}><Ionicons name="scan" size={18} color={COLORS.primary} /></View>
+            <Text style={styles.quickText}>Scan QR</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickAction} onPress={() => router.push("/(root)/my-qr")}>
+            <View style={styles.quickIcon}><Ionicons name="qr-code" size={18} color={COLORS.primary} /></View>
+            <Text style={styles.quickText}>My QR</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickAction} onPress={() => router.push("/(root)/split-bills")}>
+            <View style={styles.quickIcon}><Ionicons name="people" size={18} color={COLORS.primary} /></View>
+            <Text style={styles.quickText}>Split</Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.periodRow}>
           {PERIODS.map((item) => (
             <TouchableOpacity
@@ -225,6 +244,24 @@ const styles = {
     paddingVertical: 10,
   },
   addButtonText: { color: COLORS.white, fontSize: 14, fontWeight: "700", marginLeft: 3 },
+  quickActions: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 14,
+    marginBottom: 22,
+  },
+  quickAction: { alignItems: "center", width: "23%" },
+  quickIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  quickText: { color: COLORS.text, fontSize: 11, fontWeight: "600", marginTop: 7 },
   periodRow: { flexDirection: "row", gap: 8, marginBottom: 22 },
   periodButton: {
     paddingHorizontal: 15,

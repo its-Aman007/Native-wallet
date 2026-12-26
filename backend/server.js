@@ -7,6 +7,8 @@ import { sql } from "./config/db.js";
 import rateLimiter from "./middleware/rateLimiter.js";
 import transactionsRoute from "./routes/transactionsRoute.js";
 import assistantRoute from "./routes/assistantRoute.js";
+import splitRoute from "./routes/splitRoutes.js";
+import paymentRoute from "./routes/paymentRoutes.js";
 import job from "./config/cron.js";
 
 import { clerkMiddleware } from "@clerk/express";
@@ -88,6 +90,90 @@ async function initDB() {
       ADD COLUMN IF NOT EXISTS payment_method VARCHAR(50)
     `;
 
+    await sql`
+      CREATE TABLE IF NOT EXISTS wallet_profiles (
+        user_id VARCHAR(255) PRIMARY KEY,
+        display_name VARCHAR(100),
+        upi_id VARCHAR(255) NOT NULL,
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `;
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_wallet_profiles_upi ON wallet_profiles(LOWER(upi_id))`;
+
+    await sql`
+      CREATE TABLE IF NOT EXISTS split_groups (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        name VARCHAR(100) NOT NULL,
+        created_by VARCHAR(255) NOT NULL,
+        invite_code VARCHAR(50) UNIQUE NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `;
+
+    await sql`
+      CREATE TABLE IF NOT EXISTS split_group_members (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        group_id UUID NOT NULL REFERENCES split_groups(id) ON DELETE CASCADE,
+        user_id VARCHAR(255) NOT NULL,
+        joined_at TIMESTAMPTZ DEFAULT NOW(),
+        UNIQUE(group_id, user_id)
+      )
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS split_expenses (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        group_id UUID NOT NULL REFERENCES split_groups(id) ON DELETE CASCADE,
+        paid_by VARCHAR(255) NOT NULL,
+        title VARCHAR(150) NOT NULL,
+        total_amount NUMERIC(12,2) NOT NULL CHECK(total_amount > 0),
+        split_type VARCHAR(20) NOT NULL CHECK(split_type IN ('equal', 'custom')),
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS expense_splits (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        expense_id UUID NOT NULL REFERENCES split_expenses(id) ON DELETE CASCADE,
+        user_id VARCHAR(255) NOT NULL,
+        share_amount NUMERIC(12,2) NOT NULL CHECK(share_amount >= 0),
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        UNIQUE(expense_id, user_id)
+      )
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS payment_requests (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        from_user VARCHAR(255) NOT NULL,
+        to_user VARCHAR(255) NOT NULL,
+        amount NUMERIC(12,2) NOT NULL CHECK(amount > 0),
+        description VARCHAR(255),
+        status VARCHAR(20) DEFAULT 'pending'
+          CHECK(status IN ('pending', 'initiated', 'reported_paid', 'verified', 'rejected', 'expired')),
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS upi_payment_attempts (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        payer_user_id VARCHAR(255) NOT NULL,
+        payee_user_id VARCHAR(255),
+        payee_upi_id VARCHAR(255) NOT NULL,
+        amount NUMERIC(12,2) NOT NULL CHECK(amount > 0),
+        reference_id VARCHAR(100) UNIQUE NOT NULL,
+        description VARCHAR(255),
+        status VARCHAR(20) NOT NULL DEFAULT 'initiated'
+          CHECK(status IN ('initiated', 'pending', 'success', 'failed', 'reported_paid')),
+        payment_request_id UUID REFERENCES payment_requests(id),
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `;
+    await sql`CREATE INDEX IF NOT EXISTS idx_group_members_user ON split_group_members(user_id)`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_expenses_group ON split_expenses(group_id)`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_expense_splits_user ON expense_splits(user_id)`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_payment_requests_to ON payment_requests(to_user, status)`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_upi_attempts_payer ON upi_payment_attempts(payer_user_id, created_at DESC)`;
+
     console.log("Database connection successful");
   } catch (error) {
     console.error("Database connection failed:", error);
@@ -103,6 +189,8 @@ app.get("/", (req, res) => {
 // API routes
 app.use("/api/transactions", rateLimiter, transactionsRoute);
 app.use("/api/assistant", rateLimiter, assistantRoute);
+app.use("/api/split", rateLimiter, splitRoute);
+app.use("/api/payments", rateLimiter, paymentRoute);
 
 // 404 handler
 app.use((req, res) => {

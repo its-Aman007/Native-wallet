@@ -1,6 +1,6 @@
 import { useClerk, useUser } from "@clerk/expo";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useTransactions } from "../../../hooks/useTransactions";
@@ -43,6 +43,22 @@ export default function ProfileScreen() {
 
       <Text style={styles.sectionTitle}>Wallet</Text>
       <View style={styles.infoCard}>
+        <TouchableOpacity style={styles.infoRow} onPress={() => router.push("/(root)/my-qr")}>
+          <View style={styles.infoIcon}>
+            <Ionicons name="qr-code-outline" size={18} color={COLORS.primary} />
+          </View>
+          <Text style={styles.infoLabel}>UPI receiving profile</Text>
+          <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
+        </TouchableOpacity>
+        <View style={styles.separator} />
+        <TouchableOpacity style={styles.infoRow} onPress={() => router.push("/(root)/payment-requests")}>
+          <View style={styles.infoIcon}>
+            <Ionicons name="cash-outline" size={18} color={COLORS.income} />
+          </View>
+          <Text style={styles.infoLabel}>Payment requests</Text>
+          <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
+        </TouchableOpacity>
+        <View style={styles.separator} />
         <View style={styles.infoRow}>
           <View style={styles.infoIcon}>
             <Ionicons name="receipt-outline" size={18} color={COLORS.primary} />

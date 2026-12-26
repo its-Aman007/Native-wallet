@@ -51,6 +51,13 @@ export default function Layout() {
                 }}
             />
             <Tabs.Screen
+                name="split-bills"
+                options={{
+                    title: "Split",
+                    tabBarIcon: ({ color, size }) => <Ionicons name="people" color={color} size={size} />,
+                }}
+            />
+            <Tabs.Screen
                 name="profile"
                 options={{
                     title: "Profile",
@@ -59,6 +66,13 @@ export default function Layout() {
             />
             <Tabs.Screen name="create" options={{ href: null, tabBarStyle: { display: "none" } }} />
             <Tabs.Screen name="assistant" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="send-money" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="scan-qr" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="my-qr" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="create-group" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="group-details" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="add-expense" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="payment-requests" options={{ href: null, tabBarStyle: { display: "none" } }} />
         </Tabs>
     )
     
