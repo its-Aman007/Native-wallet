@@ -50,10 +50,17 @@ export default function SplitBillsScreen() {
       try {
         if (notificationsAvailable !== true) return;
         if (Platform.OS !== "android") return;
-        await Notifications.setNotificationChannelAsync("default", {
-          name: "Split bill updates",
-          importance: AndroidImportance.MAX,
-        });
+        try {
+          await Notifications.setNotificationChannelAsync("default", {
+            name: "Split bill updates",
+            importance: AndroidImportance.DEFAULT,
+          });
+        } catch (error) {
+          console.warn(
+            "Could not configure the Android notification channel; continuing with the system default:",
+            error.message
+          );
+        }
         const current = await Notifications.getPermissionsAsync();
         const permission = current.granted ? current : await Notifications.requestPermissionsAsync();
         if (!active || !permission.granted) return;

@@ -33,7 +33,6 @@ async function sendGroupInvitePush(userId, notification) {
     body: JSON.stringify(tokens.map(({ push_token: to }) => ({
       to,
       sound: "default",
-      channelId: "default",
       title: notification.title,
       body: notification.body,
       data: notification.data,
