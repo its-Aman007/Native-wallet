@@ -1,10 +1,45 @@
 import {useUser} from "@clerk/expo";
-import {Redirect, Tabs} from "expo-router";
+import {Redirect, Tabs, useRouter} from "expo-router";
 import {Ionicons} from "@expo/vector-icons";
+import * as Notifications from "expo-notifications";
+import {useEffect} from "react";
 import {COLORS} from "../../../constants/colors";
+
+Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+        shouldPlaySound: true,
+        shouldSetBadge: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
+    }),
+});
 
 export default function Layout() {
     const { isSignedIn,isLoaded } = useUser();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (!isLoaded || !isSignedIn) return undefined;
+
+        const openNotification = (response) => {
+            const groupId = response.notification.request.content.data?.groupId;
+            if (typeof groupId === "string") {
+                router.push({ pathname: "/(root)/group-details", params: { groupId } });
+            } else {
+                router.push("/(root)/notification-center");
+            }
+        };
+        const subscription = Notifications.addNotificationResponseReceivedListener(openNotification);
+        Notifications.getLastNotificationResponseAsync()
+            .then(async (response) => {
+                if (!response) return;
+                openNotification(response);
+                await Notifications.clearLastNotificationResponseAsync();
+            })
+            .catch((error) => console.error("Could not read notification response:", error));
+
+        return () => subscription.remove();
+    }, [isLoaded, isSignedIn, router]);
 
     if (!isLoaded) 
         return null;
@@ -73,6 +108,8 @@ export default function Layout() {
             <Tabs.Screen name="group-details" options={{ href: null, tabBarStyle: { display: "none" } }} />
             <Tabs.Screen name="add-expense" options={{ href: null, tabBarStyle: { display: "none" } }} />
             <Tabs.Screen name="payment-requests" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="invite-members" options={{ href: null, tabBarStyle: { display: "none" } }} />
+            <Tabs.Screen name="notification-center" options={{ href: null, tabBarStyle: { display: "none" } }} />
         </Tabs>
     )
     

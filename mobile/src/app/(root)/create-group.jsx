@@ -15,7 +15,14 @@ export default function CreateGroupScreen() {
     setLoading(true);
     try {
       const data = await apiRequest(getToken, "/split/groups", { method: "POST", body: JSON.stringify({ name: name.trim() }) });
-      router.replace({ pathname: "/(root)/group-details", params: { groupId: data.group.id } });
+      router.replace({
+        pathname: "/(root)/invite-members",
+        params: {
+          groupId: data.group.id,
+          groupName: data.group.name,
+          inviteCode: data.group.invite_code,
+        },
+      });
     } catch (error) {
       Alert.alert("Could not create group", error.message);
     } finally {

@@ -6,11 +6,27 @@ import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from "reac
 import { COLORS } from "../../../constants/colors";
 import { apiRequest } from "../../../services/api";
 
+function parseMemberIds(value) {
+  if (typeof value !== "string") return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.map((member) =>
+      typeof member === "string" ? member : member?.user_id
+    ).filter((memberId) => typeof memberId === "string" && memberId.trim()))];
+  } catch {
+    return [];
+  }
+}
+
 export default function AddExpenseScreen() {
   const { getToken } = useAuth();
   const { user } = useUser();
   const params = useLocalSearchParams();
-  const members = params.memberIds ? JSON.parse(String(params.memberIds)) : (user?.id ? [user.id] : []);
+  const memberIdsProvided = params.memberIds !== undefined;
+  const memberIdsParam = Array.isArray(params.memberIds) ? params.memberIds[0] : params.memberIds;
+  const parsedMemberIds = parseMemberIds(memberIdsParam);
+  const members = memberIdsProvided ? parsedMemberIds : (user?.id ? [user.id] : []);
   const [title, setTitle] = useState("");
   const [total, setTotal] = useState("");
   const [splitType, setSplitType] = useState("equal");
@@ -30,6 +46,9 @@ export default function AddExpenseScreen() {
 
   async function save() {
     const amount = Number(total);
+    if (!params.groupId || members.length === 0) {
+      return Alert.alert("Group members unavailable", "Go back to the group and reload its member list before adding an expense.");
+    }
     if (!title.trim() || !Number.isFinite(amount) || amount <= 0) {
       return Alert.alert("Invalid expense", "Enter a title and valid amount.");
     }

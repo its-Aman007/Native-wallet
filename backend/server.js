@@ -9,6 +9,7 @@ import transactionsRoute from "./routes/transactionsRoute.js";
 import assistantRoute from "./routes/assistantRoute.js";
 import splitRoute from "./routes/splitRoutes.js";
 import paymentRoute from "./routes/paymentRoutes.js";
+import notificationsRoute from "./routes/notificationsRoute.js";
 import job from "./config/cron.js";
 
 import { clerkMiddleware } from "@clerk/express";
@@ -115,9 +116,14 @@ async function initDB() {
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         group_id UUID NOT NULL REFERENCES split_groups(id) ON DELETE CASCADE,
         user_id VARCHAR(255) NOT NULL,
+        display_name VARCHAR(100),
         joined_at TIMESTAMPTZ DEFAULT NOW(),
         UNIQUE(group_id, user_id)
       )
+    `;
+    await sql`
+      ALTER TABLE split_group_members
+      ADD COLUMN IF NOT EXISTS display_name VARCHAR(100)
     `;
     await sql`
       CREATE TABLE IF NOT EXISTS split_expenses (
@@ -168,11 +174,32 @@ async function initDB() {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS wallet_push_tokens (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id VARCHAR(255) NOT NULL,
+        push_token VARCHAR(255) NOT NULL UNIQUE,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS wallet_notifications (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id VARCHAR(255) NOT NULL,
+        title VARCHAR(120) NOT NULL,
+        body VARCHAR(255) NOT NULL,
+        data JSONB NOT NULL DEFAULT '{}'::jsonb,
+        read_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `;
     await sql`CREATE INDEX IF NOT EXISTS idx_group_members_user ON split_group_members(user_id)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_expenses_group ON split_expenses(group_id)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_expense_splits_user ON expense_splits(user_id)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_payment_requests_to ON payment_requests(to_user, status)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_upi_attempts_payer ON upi_payment_attempts(payer_user_id, created_at DESC)`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_wallet_notifications_user ON wallet_notifications(user_id, created_at DESC)`;
 
     console.log("Database connection successful");
   } catch (error) {
@@ -191,6 +218,7 @@ app.use("/api/transactions", rateLimiter, transactionsRoute);
 app.use("/api/assistant", rateLimiter, assistantRoute);
 app.use("/api/split", rateLimiter, splitRoute);
 app.use("/api/payments", rateLimiter, paymentRoute);
+app.use("/api/notifications", rateLimiter, notificationsRoute);
 
 // 404 handler
 app.use((req, res) => {

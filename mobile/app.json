@@ -11,6 +11,10 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "blockedPermissions": [
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.RECORD_AUDIO"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -33,6 +37,13 @@
           "cameraPermission": "Allow Native Wallet to scan UPI QR codes."
         }
       ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow Native Wallet to show contacts you choose to add to a split-bill group."
+        }
+      ],
+      "expo-notifications",
       [
         "expo-splash-screen",
         {

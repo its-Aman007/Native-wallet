@@ -32,11 +32,13 @@ export async function apiRequest(getToken, path, options = {}) {
   console.log("API RESPONSE:", response.status, data);
 
   if (!response.ok) {
-    throw new Error(
+    const error = new Error(
       data?.message ||
       data?.error ||
       `Request failed: HTTP ${response.status}`
     );
+    error.status = response.status;
+    throw error;
   }
 
   return data;
